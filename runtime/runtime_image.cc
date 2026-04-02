@@ -606,7 +606,32 @@ class RuntimeImageHelper {
     for (Handle<mirror::Class> cls : classes_to_write) {
       {
         ScopedAssertNoThreadSuspension sants("Writing class");
-        CopyClass(cls.Get());
+        // Guard against a TOCTOU race between PruneVisitor (Time-of-Check) and
+        // CopyClass (Time-of-Use). The AllowThreadSuspension() call at the end
+        // of each iteration opens a window where JVMTI RetransformClasses can
+        // execute SuspendAll + UpdateClassInPlace, replacing a class's
+        // dex_cache_ with a new DexCache that points to a "-transformed"
+        // DexFile. If we proceed to CopyClass with the mutated dex_cache_,
+        // CopyDexCache will write this unknown DexCache into the image with
+        // dex_file_ = nullptr (since it is absent from ImageRoot::kDexCaches).
+        // On the next app startup, VisitPackedArtMethods would dereference the
+        // null dex_file_ and crash with SIGSEGV at fault addr 0x18.
+        //
+        // Re-validate dex_cache_ here inside ScopedAssertNoThreadSuspension
+        // (where the thread cannot be suspended), ensuring the check and the
+        // subsequent CopyClass are atomic with respect to SuspendAll. Array
+        // classes are exempt because they do not carry their own DexCache.
+        bool should_copy = true;
+        if (!cls->IsArrayClass()) {
+          ObjPtr<mirror::DexCache> dex_cache = cls->GetDexCache();
+          if (dex_cache != nullptr &&
+                 !ContainsElement(dex_files, dex_cache->GetDexFile())) {
+            should_copy = false;
+          }
+        }
+        if (should_copy) {
+          CopyClass(cls.Get());
+        }
       }
       self->AllowThreadSuspension();
     }
