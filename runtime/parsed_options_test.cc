@@ -71,6 +71,7 @@ TEST_F(ParsedOptionsTest, ParsedOptions) {
   options.push_back(std::make_pair("vfprintf", reinterpret_cast<void*>(test_vfprintf)));
   options.push_back(std::make_pair("abort", reinterpret_cast<void*>(test_abort)));
   options.push_back(std::make_pair("exit", reinterpret_cast<void*>(test_exit)));
+  options.push_back(std::make_pair("-Xzygote-verify-boot-classes=false", nullptr));
 
   RuntimeArgumentMap map;
   bool parsed = ParsedOptions::Parse(options, false, &map);
@@ -111,6 +112,7 @@ TEST_F(ParsedOptionsTest, ParsedOptions) {
   EXPECT_FALSE(VLOG_IS_ON(startup));
   EXPECT_FALSE(VLOG_IS_ON(third_party_jni));
   EXPECT_FALSE(VLOG_IS_ON(threads));
+  EXPECT_FALSE(map.GetOrDefault(Opt::ZygoteVerifyBootClasses));
 
   auto&& properties_list = map.GetOrDefault(Opt::PropertiesList);
   ASSERT_EQ(2U, properties_list.size());

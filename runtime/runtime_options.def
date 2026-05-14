@@ -203,4 +203,8 @@ RUNTIME_OPTIONS_KEY (bool,                PerfettoHprof,                  false)
 // This is to enable/disable Perfetto Java Heap Stack Profiling
 RUNTIME_OPTIONS_KEY (bool,                PerfettoJavaHeapStackProf,      false)
 
+// Whether to perform verification in Zygote of boot classpath classes that
+// were not verified at compile-time
+RUNTIME_OPTIONS_KEY (bool,                ZygoteVerifyBootClasses,        jit::kJitZygoteVerifyBootClassesDefault)
+
 #undef RUNTIME_OPTIONS_KEY

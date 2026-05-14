@@ -1119,8 +1119,14 @@ void Jit::CreateThreadPool() {
     }
 
     // Add a task that will verify boot classpath jars that were not
-    // pre-compiled.
-    thread_pool_->AddTask(Thread::Current(), new ZygoteVerificationTask());
+    // pre-compiled. This task can delay the main zygote thread due to
+    // contention on classlinker_classes_lock_, so it can be disabled
+    // via runtime options.
+    if (options_->UseZygoteVerificationTask()) {
+      thread_pool_->AddTask(Thread::Current(), new ZygoteVerificationTask());
+    } else {
+      LOG(INFO) << "Zygote boot classpath verification disabled";
+    }
   }
 
   if (InZygoteUsingJit()) {

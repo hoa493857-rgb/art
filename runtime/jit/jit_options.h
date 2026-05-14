@@ -34,6 +34,8 @@ static constexpr int kJitPoolThreadPthreadDefaultPriority = 9;
 // 19 is the lowest background priority on device.
 // See android/os/Process.java.
 static constexpr int kJitZygotePoolThreadPthreadDefaultPriority = 19;
+// Whether to run ZygoteVerificationTask to verify boot classpath classes.
+static constexpr bool kJitZygoteVerifyBootClassesDefault = true;
 
 class JitOptions {
  public:
@@ -118,6 +120,10 @@ class JitOptions {
     return use_baseline_compiler_;
   }
 
+  bool UseZygoteVerificationTask() const {
+    return use_zygote_verification_task_;
+  }
+
  private:
   // We add the sample in batches of size kJitSamplesBatchSize.
   // This method rounds the threshold so that it is multiple of the batch size.
@@ -136,6 +142,7 @@ class JitOptions {
   int thread_pool_pthread_priority_;
   int zygote_thread_pool_pthread_priority_;
   ProfileSaverOptions profile_saver_options_;
+  bool use_zygote_verification_task_;
 
   JitOptions()
       : use_jit_compilation_(false),
@@ -149,7 +156,8 @@ class JitOptions {
         invoke_transition_weight_(0),
         dump_info_on_shutdown_(false),
         thread_pool_pthread_priority_(kJitPoolThreadPthreadDefaultPriority),
-        zygote_thread_pool_pthread_priority_(kJitZygotePoolThreadPthreadDefaultPriority) {}
+        zygote_thread_pool_pthread_priority_(kJitZygotePoolThreadPthreadDefaultPriority),
+        use_zygote_verification_task_(kJitZygoteVerifyBootClassesDefault) {}
 
   DISALLOW_COPY_AND_ASSIGN(JitOptions);
 };
