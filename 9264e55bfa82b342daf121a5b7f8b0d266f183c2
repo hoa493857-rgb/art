@@ -33,6 +33,24 @@
       "message": "Thanks Tomislav. Could you also look at what would is the impact no running that task? It may be that we can remove it now.",
       "revId": "9264e55bfa82b342daf121a5b7f8b0d266f183c2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "18001418_058ad938",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 2005646
+      },
+      "writtenOn": "2026-05-15T15:22:05Z",
+      "side": 1,
+      "message": "@ngeoffray@google.com I considered removing the task entirely, but was worried it may be too risky (based on aosp/2494480 it seemed that there are still cases where verification in Zygote is worthwhile).\n\nThe impact of not verifying is potentially longer app start time as well as minor memory increase (AIUI even if `VerifyClass` just updates the status, that\u0027s enough to trigger CoW on the boot image). That said:\n\n- Both on my physical test device and sdk_phone64_x86_64, less than 1% of boot classes have status \u003c `kVerified`.\n- Some of those classes with status `kVerifiedNeedsAccessChecks` are in `preloaded-classes`, and will therefore get verified by Zygote anyway.\n\nZygoteVerificationTask could perhaps be most useful on devices that 1) add a bunch of extra classes to the boot classpath that fail compile-time verification, and 2) don\u0027t preload those classes.\n\nCurious what you think! Perhaps it makes sense to flip the default (disabled unless `-Xzygote-verify-boot-classes\u003dtrue`), or better to just remove it?",
+      "parentUuid": "c94bda2d_8b0f303b",
+      "revId": "9264e55bfa82b342daf121a5b7f8b0d266f183c2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
