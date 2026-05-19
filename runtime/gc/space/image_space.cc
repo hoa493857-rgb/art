@@ -947,6 +947,15 @@ class ImageSpace::Loader {
       space_pos += current_header.GetImageSpaceCount();
       boot_image_size += current_header.GetImageReservationSize();
     }
+    // Also XOR in BCP dex checksums to detect BCP content changes (e.g. AIDL
+    // interface changes in APEX modules) that may not affect the boot image.
+        if (Runtime::Current() != nullptr && Runtime::Current()->GetClassLinker() != nullptr) {
+      const std::vector<const DexFile*>& bcp_dex_files =
+          Runtime::Current()->GetClassLinker()->GetBootClassPath();
+      for (const DexFile* dex_file : bcp_dex_files) {
+        checksum ^= dex_file->GetLocationChecksum();
+      }
+    }
     if (image_header.GetBootImageChecksum() != checksum) {
       *error_msg = StringPrintf("Boot image checksum mismatch (0x%08x != 0x%08x) in image %s",
                                 image_header.GetBootImageChecksum(),

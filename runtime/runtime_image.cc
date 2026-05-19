@@ -148,6 +148,12 @@ class RuntimeImageHelper {
       i += header.GetImageSpaceCount();
     }
 
+    const std::vector<const DexFile*>& bcp_dex_files =
+        Runtime::Current()->GetClassLinker()->GetBootClassPath();
+    for (const DexFile* dex_file : bcp_dex_files) {
+      boot_image_checksums ^= dex_file->GetLocationChecksum();
+    }
+
     header_ = ImageHeader(
         /* image_reservation_size= */ RoundUp(sections_end, kElfSegmentAlignment),
         /* component_count= */ 1,
