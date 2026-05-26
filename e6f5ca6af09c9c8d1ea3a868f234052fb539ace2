@@ -34,6 +34,24 @@
       "parentUuid": "e0819b02_3fa9e660",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02ecfd31_b1305503",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038443
+      },
+      "writtenOn": "2026-05-26T16:30:26Z",
+      "side": 1,
+      "message": "In class_linker.cc, in AddImageSpace, there\u0027s code that checks the bcp checksums already (after comment \"// Validate the dex checksums of the boot classpath.\"). Is that not enough?",
+      "parentUuid": "eb19cca1_6d3b7c5f",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
