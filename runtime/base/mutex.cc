@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+test
+
 #include "mutex.h"
 
 #include <errno.h>
