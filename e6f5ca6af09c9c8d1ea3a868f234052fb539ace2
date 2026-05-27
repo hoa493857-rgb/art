@@ -52,6 +52,24 @@
       "parentUuid": "eb19cca1_6d3b7c5f",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "93539aae_4c9d304e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3710958
+      },
+      "writtenOn": "2026-05-27T06:19:06Z",
+      "side": 1,
+      "message": "The check in AddImageSpace compares runtime-\u003eGetBootClassPathChecksums() which is computed by ImageSpace::GetBootClassPathChecksums(). \nOn our platform, all BCP jars are covered by pre-compiled boot image spaces on /system, so the checksums string contains only image checksums (i;\u003ccount\u003e/\u003cimage_checksum\u003e) and no dex file checksums (d/\u003cdex_checksum\u003e). \nWhen a BCP jar changes but its classes are not in the boot image profile, the boot image is not recompiled, the image checksum stays the same, and GetBootClassPathChecksums() returns the same string — so AddImageSpace passes the check too.\n\nWe added logging in AddImageSpace to print both the stored and runtime BCP checksums when loading runtime app images after an OTA upgrade with AIDL changes in framework-wifi.jar:\n\ndiff --git a/runtime/class_linker.cc b/runtime/class_linker.cc\nindex 9b98327c0c..4fd2259f6b 100644\n--- a/runtime/class_linker.cc\n+++ b/runtime/class_linker.cc\n@@ -2165,12 +2165,17 @@ bool ClassLinker::AddImageSpace(gc::space::ImageSpace* space,\n         *error_msg \u003d \"Missing boot classpath checksums in special root\";\n         return false;\n       }\n+      LOG(INFO) \u003c\u003c \"AddImageSpace BCP checksum validation for \" \u003c\u003c space-\u003eGetImageLocation();\n+      LOG(INFO) \u003c\u003c \"  image_stored: \" \u003c\u003c bcp_checksums;\n+      LOG(INFO) \u003c\u003c \"  runtime_current: \" \u003c\u003c runtime-\u003eGetBootClassPathChecksums();\n       if (strcmp(bcp_checksums, runtime-\u003eGetBootClassPathChecksums().c_str()) !\u003d 0) {\n+        LOG(INFO) \u003c\u003c \"AddImageSpace BCP checksum MISMATCH - rejecting image\";\n         *error_msg \u003d StringPrintf(\"Mismatch boot classpath checksums: image has %s, runtime has %s\",\n                                   bcp_checksums,\n                                   runtime-\u003eGetBootClassPathChecksums().c_str());\n         return false;\n       }\n+      LOG(INFO) \u003c\u003c \"AddImageSpace BCP checksum MATCH - image accepted\";\n     } else if (IsBootClassLoader(special_root.Get())) {\n       *error_msg \u003d \"Unexpected BootClassLoader in app image\";\n       return false;\n\nResult from OTA upgrade (framework-wifi.jar AIDL changed):\nndroid.systemui: AddImageSpace BCP checksum validation for /data/user_de/0/com.android.systemui/cache/oat_primary/arm64/TvSystemUI.art\nndroid.systemui:   image_stored:    i;12/2a1fb1cc:i;23/0a213571\nndroid.systemui:   runtime_current: i;12/2a1fb1cc:i;23/0a213571\nndroid.systemui: AddImageSpace BCP checksum MATCH - image accepted\n\nBoth values are identical — only i; format (image checksums), no d/ format (dex checksums). \nThe check passes,  the stale .art is loaded, and SystemUI subsequently crashes . SystemUI keeps restarting and crashing in a loop because the same stale .art passes validation every time:\n07:58:34.953  2686  2686 I ndroid.systemui: AddImageSpace BCP checksum validation for /data/user_de/0/com.android.systemui/cache/oat_primary/arm64/TvSystemUI.art\n07:58:38.675  3056  3056 I ndroid.systemui: AddImageSpace BCP checksum validation for /data/user_de/0/com.android.systemui/cache/oat_primary/arm64/TvSystemUI.art\n07:58:40.896  3164  3164 I ndroid.systemui: AddImageSpace BCP checksum validation for /data/user_de/0/com.android.systemui/cache/oat_primary/arm64/TvSystemUI.art\n07:58:43.159  3265  3265 I ndroid.systemui: AddImageSpace BCP checksum validation for /data/user_de/0/com.android.systemui/cache/oat_primary/arm64/TvSystemUI.art",
+      "parentUuid": "02ecfd31_b1305503",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
