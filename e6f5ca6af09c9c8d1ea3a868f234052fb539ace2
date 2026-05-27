@@ -106,6 +106,24 @@
       "parentUuid": "9ec4fb83_8ca552b7",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ab546a54_546defa2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1018108
+      },
+      "writtenOn": "2026-05-27T10:08:18Z",
+      "side": 1,
+      "message": "Are you saying that some `boot*.{vdex,oat,art}` files have changed but the `image_checksum_` in the `boot.art` header remains the same?\n\nCan you check if the differences in the `boot*.{vdex,oat,art}` files are tiny or large? If tiny, please describe. (I sometimes process those files with `hexdump -C` and diff that text.)\n\n(I\u0027m assuming you build the entire boot image together. If you\u0027re using boot image extensions, we\u0027d have to look at the headers of their main `boot-*.art` files too.)",
+      "parentUuid": "923423c3_8a4c123e",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
