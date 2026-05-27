@@ -88,6 +88,24 @@
       "parentUuid": "93539aae_4c9d304e",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "923423c3_8a4c123e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3710958
+      },
+      "writtenOn": "2026-05-27T09:15:50Z",
+      "side": 1,
+      "message": "We verified with only the WIFI patch as the single variable: all three files (.art, .oat, .vdex) have different md5 between the two builds.\n.art    c26b251eb2842485a9bd82efc68ea5a9\t    103b1481d6f17cff3fdd5a3218c2f2e8\tchanged\n.oat\td818ab2c3d14f438af4f65157a4b546c\t    a1ed004dccec124d60557e480f135686\tchanged\n.vdex\tfe84172e7caf6b05f401fc39182714c9\t           68dbafb48e054271410fae751941e9fb\tchanged\nCould you suggest how we should verify this further? We\u0027re happy to add more logging or run whatever experiments you think would help.",
+      "parentUuid": "9ec4fb83_8ca552b7",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
