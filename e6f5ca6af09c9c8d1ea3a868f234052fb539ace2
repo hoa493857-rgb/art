@@ -70,6 +70,24 @@
       "parentUuid": "02ecfd31_b1305503",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ec4fb83_8ca552b7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1018108
+      },
+      "writtenOn": "2026-05-27T07:46:51Z",
+      "side": 1,
+      "message": "When you change a BCP component and your boot image covers the entire BCP, you must recompile the boot image. The .oat file corresponding to the modified component should change and therefore it\u0027s checksum should change and that checksum is included in the boot image checksum calculation which should therefore change as well. Or, at least that\u0027s been the assumption for years.\n\nBut it seems to me we broke that contract by moving the dex checksums from the .oat file to the .vdex file. The dex checksum changes are no longer affecting the .oat file, so the boot image recompilation ends up producing identical .oat and .art file even if the .vdex has changed.\n\nCan you verify that this is the case? That you see changed .vdex file but identical .oat and .art?",
+      "parentUuid": "93539aae_4c9d304e",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
