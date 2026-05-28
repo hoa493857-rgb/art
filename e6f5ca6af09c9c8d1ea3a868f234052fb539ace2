@@ -124,6 +124,24 @@
       "parentUuid": "923423c3_8a4c123e",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0967216f_bf1eb4bd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3710958
+      },
+      "writtenOn": "2026-05-28T06:28:02Z",
+      "side": 1,
+      "message": "Yes, we are using boot image extensions. With only the wifi patch as the single variable:\n\n  Only the extension files changed:\n\n  - Primary boot image (boot.art, boot-framework.art, boot-ext.art, etc.) — all identical between the two builds\n  - Extension (boot-framework-adservices.{art,oat,vdex}) — changed\n\n  Differences in boot-framework-adservices:\n\n  ┌───────┬───────────┬────────────────┐\n  │ File  │   Size    │ Changed bytes  │\n  ├───────┼───────────┼────────────────┤\n  │ .art  │ 1,646,592 │ 504,839 (~30%) │\n  ├───────┼───────────┼────────────────┤\n  │ .oat  │ 78,768    │ 27             │\n  ├───────┼───────────┼────────────────┤\n  │ .vdex │ 149,144   │ 1,097          │\n  └───────┴───────────┴────────────────┘\n\n  The .oat has only 27 bytes different. The .art has large differences (~30%). The .vdex has small differences. \n  BTW how can we read the image_checksum_ from the .art file? Is there a tool or method you\u0027d recommand to do this?",
+      "parentUuid": "ab546a54_546defa2",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
