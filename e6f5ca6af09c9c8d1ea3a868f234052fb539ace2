@@ -160,6 +160,24 @@
       "parentUuid": "0967216f_bf1eb4bd",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c99678ad_a879d7d9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1018108
+      },
+      "writtenOn": "2026-05-28T11:48:11Z",
+      "side": 1,
+      "message": "To me, this looks like you\u0027re hitting the unlucky case where 32 bits are simply not enough to distinguish the boot images. This is a checksum conflict for different inputs.\n\nYou can verify that the image checksum depends on the oat checksum by adding this hack to `OatWriter::WriteHeader()`, between `ComputeChecksum()` and `SetChecksum()`:\n\n    if (oat_checksum_ \u003d\u003d 0x6005a3ff) ++oat_checksum_;\n\nYou should see the extension .oat checksum change from 0x6005a3ff to 0x6005a400 and the extension .art checksum should also change.",
+      "parentUuid": "6c890a43_7c05a503",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
