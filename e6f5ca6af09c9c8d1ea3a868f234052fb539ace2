@@ -142,6 +142,24 @@
       "parentUuid": "ab546a54_546defa2",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c890a43_7c05a503",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3710958
+      },
+      "writtenOn": "2026-05-28T09:50:52Z",
+      "side": 1,
+      "message": "We found a way to read the image_checksum_ field from the .art file header, and the value we read matches what we see in the logcat output (0x0a213571), confirming the read is correct.\nHere are the correct values from the boot-framework-adservices.art header\n\nField\t             Without wifi patch\t    With wifipatch\nimage_checksum_\t            0x0a213571\t    0x0a213571    ← same\noat_checksum_\t            0x5091a3a6\t    0x6005a3ff    ← changed\nboot_image_checksum_\t    0x2a1fb1cc\t    0x2a1fb1cc    ← same\n\nSo image_checksum_ does NOT change between the two builds, even though the .art file has ~30% of its bytes different. \nThis confirms that the dex content change is not reflected in image_checksum_, which is why the stale runtime app image passes validation on both old and new systems.",
+      "parentUuid": "0967216f_bf1eb4bd",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
