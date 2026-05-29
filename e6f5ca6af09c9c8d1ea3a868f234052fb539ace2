@@ -196,6 +196,24 @@
       "parentUuid": "c99678ad_a879d7d9",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66513688_87e13f98",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1018108
+      },
+      "writtenOn": "2026-05-29T07:03:35Z",
+      "side": 1,
+      "message": "This is weird. The oat checksum should be recorded in `ImageInfo` by `ImageWriter::UpdateOatFileHeader()` and then propagated to the `ImageHeader` in `ImageWriter::CreateHeader()`. It should then be used for the image checksum in `ImageHeader::WriteData()` when called from `ImageWriter::Write()`.\n\nI see that `ImageHeader::WriteData()` does not properly include some of the data in the checksum calculation but the oat checksum should be included.\n\nCan you add logging to see if the oat checksum is correctly propagated? And maybe also intermediate results from the checksum calculation in `ImageHeader::WriteData()`?\n\n(I assume the extension is `--single-image`. If not, also log the primary image checksum updates in the `ImageWriter::Write()`.)",
+      "parentUuid": "204d8b4e_7ca35b20",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
