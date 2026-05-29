@@ -178,6 +178,24 @@
       "parentUuid": "6c890a43_7c05a503",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "204d8b4e_7ca35b20",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3710958
+      },
+      "writtenOn": "2026-05-29T01:52:02Z",
+      "side": 1,
+      "message": "We applied the hack. Here\u0027s the boot-framework-adservices.art header comparison across three builds:\n\n\nField                          Without patch  With patch     With hack \n\n------------------------------------------------------------------------------------\nimage_checksum                 0x0a213571    0x0a213571    0x0a213571\noat_checksum                   0x5091a3a6    0x6005a3ff    0x6005a400  \nboot_image_checksum            0x2a1fb1cc    0x2a1fb1cc    0x2a1fb1cc\n\nThe hack successfully changed oat_checksum from 0x6005a3ff to 0x6005a400, but it looks like image_checksum remains 0x0a213571 across all three builds.",
+      "parentUuid": "c99678ad_a879d7d9",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
