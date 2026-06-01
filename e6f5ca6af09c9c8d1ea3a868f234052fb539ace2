@@ -214,6 +214,24 @@
       "parentUuid": "204d8b4e_7ca35b20",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09aaae4f_9e43a293",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3710958
+      },
+      "writtenOn": "2026-06-01T03:34:20Z",
+      "side": 1,
+      "message": "We found that we were missing this patch: https://cs.android.com/android/_/android/platform/art/+/89d40615115d3f3fe7e97b985f3ab463fd3c611f. \nAfter applying it, the issue is resolved.\nCould you explain what specific issue this patch was originally fixing?",
+      "parentUuid": "66513688_87e13f98",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
