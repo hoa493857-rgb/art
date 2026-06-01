@@ -232,6 +232,24 @@
       "parentUuid": "66513688_87e13f98",
       "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "73d11e10_90f32e36",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038443
+      },
+      "writtenOn": "2026-06-01T08:35:28Z",
+      "side": 1,
+      "message": "It was fixing the checksum logic, as GetImageChecksum wasn\u0027t set at this point.",
+      "parentUuid": "09aaae4f_9e43a293",
+      "revId": "e6f5ca6af09c9c8d1ea3a868f234052fb539ace2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
