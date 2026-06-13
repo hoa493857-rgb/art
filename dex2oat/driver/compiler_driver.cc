@@ -269,7 +269,7 @@ CompilerDriver::CompilerDriver(
   DCHECK(compiler_options_ != nullptr);
 
   compiled_method_storage_.SetDedupeEnabled(compiler_options_->DeduplicateCode());
-  compiler_.reset(Compiler::Create(*compiler_options, &compiled_method_storage_));
+  compiler_ = Compiler::Create(*compiler_options, &compiled_method_storage_);
 }
 
 CompilerDriver::~CompilerDriver() {

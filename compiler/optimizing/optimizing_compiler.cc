@@ -1310,9 +1310,9 @@ CompiledMethod* OptimizingCompiler::JniCompile(uint32_t access_flags,
       /*is_intrinsic=*/ false);
 }
 
-Compiler* CreateOptimizingCompiler(const CompilerOptions& compiler_options,
+std::unique_ptr<Compiler> CreateOptimizingCompiler(const CompilerOptions& compiler_options,
                                    CompiledCodeStorage* storage) {
-  return new OptimizingCompiler(compiler_options, storage);
+  return std::make_unique<OptimizingCompiler>(compiler_options, storage);
 }
 
 bool EncodeArtMethodInInlineInfo([[maybe_unused]] ArtMethod* method) {

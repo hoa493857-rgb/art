@@ -29,7 +29,7 @@ class Compiler;
 class CompilerOptions;
 class DexFile;
 
-Compiler* CreateOptimizingCompiler(const CompilerOptions& compiler_options,
+std::unique_ptr<Compiler> CreateOptimizingCompiler(const CompilerOptions& compiler_options,
                                    CompiledCodeStorage* storage);
 
 bool EncodeArtMethodInInlineInfo(ArtMethod* method);

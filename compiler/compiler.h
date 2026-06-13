@@ -17,6 +17,7 @@
 #ifndef ART_COMPILER_COMPILER_H_
 #define ART_COMPILER_COMPILER_H_
 
+#include <memory>
 #include "base/macros.h"
 #include "base/mutex.h"
 #include "base/os.h"
@@ -48,7 +49,7 @@ class Thread;
 
 class Compiler {
  public:
-  EXPORT static Compiler* Create(const CompilerOptions& compiler_options,
+  EXPORT static std::unique_ptr<Commpiler> Create(const CompilerOptions& compiler_options,
                                  CompiledCodeStorage* storage);
 
   virtual bool CanCompileMethod(uint32_t method_idx, const DexFile& dex_file) const = 0;
