@@ -28,6 +28,7 @@ cc_defaults {
     name: "libartbase_defaults",
     defaults: ["art_defaults"],
     host_supported: true,
+    whole_static_libs: ["libtinyxml2"],
     srcs: [
         "arch/instruction_set.cc",
         "base/allocator.cc",
@@ -74,7 +75,6 @@ cc_defaults {
                 // ZipArchive support, the order matters here to get all symbols.
                 "libziparchive",
             ],
-            whole_static_libs: ["libtinyxml2"],
             shared_libs: [
                 "libz",
                 "liblog",
@@ -96,9 +96,7 @@ cc_defaults {
             static: {
                 cflags: ["-DART_STATIC_LIBARTBASE"],
             },
-            whole_static_libs: ["libtinyxml2"],
             shared_libs: [
-                "libziparchive",
                 "libz",
                 "liblog",
                 // For ashmem.
@@ -111,6 +109,9 @@ cc_defaults {
         host_linux: {
             static_libs: [
                 "libcap",
+            ],
+            shared_libs: [
+                "libziparchive",
             ],
             export_static_lib_headers: [
                 "libcap",
@@ -129,7 +130,6 @@ cc_defaults {
                 // For common macros.
                 "libbase",
             ],
-            whole_static_libs: ["libtinyxml2"],
             export_static_lib_headers: ["libbase"], // ART's macros.h depends on libbase's macros.h.
 
             cflags: ["-Wno-thread-safety"],
@@ -142,6 +142,9 @@ cc_defaults {
             // libdexfile, and dexdump.
             static_libs: [
                 "art-aconfig-flags-lib",
+            ],
+            shared_libs: [
+                "libziparchive",
             ],
             export_static_lib_headers: [
                 "art-aconfig-flags-lib",
@@ -402,8 +405,6 @@ cc_library_headers {
     export_include_dirs: ["."],
     shared_libs: ["libbase"],
     export_shared_lib_headers: ["libbase"],
-
-    whole_static_libs: ["libtinyxml2"],
 
     apex_available: [
         "com.android.art",
