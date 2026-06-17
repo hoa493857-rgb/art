@@ -61,10 +61,6 @@ art_cc_library {
         "libbase",
     ],
     target: {
-        android: {
-        },
-        host: {
-        },
         darwin: {
             enabled: false,
         },
