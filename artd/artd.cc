@@ -12,15 +12,7 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- */
 
-#include "artd.h"
-
-#include <fcntl.h>
-#include <sys/inotify.h>
-#include <sys/mount.h>
-#include <sys/poll.h>
-#include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -33,15 +25,7 @@
 #include <filesystem>
 #include <functional>
 #include <iterator>
-#include <map>
-#include <memory>
-#include <mutex>
-#include <new>
-#include <optional>
-#include <ostream>
-#include <regex>
-#include <string>
-#include <string_view>
+#include <map>string_view>
 #include <system_error>
 #include <type_traits>
 #include <unordered_set>
@@ -61,12 +45,7 @@
 #include "android-base/scopeguard.h"
 #include "android-base/strings.h"
 #include "android-base/unique_fd.h"
-#include "android/binder_auto_utils.h"
-#include "android/binder_interface_utils.h"
-#include "android/binder_manager.h"
-#include "android/binder_process.h"
-#include "base/compiler_filter.h"
-#include "base/file_magic.h"
+#include "andagic.h"
 #include "base/file_utils.h"
 #include "base/globals.h"
 #include "base/logging.h"

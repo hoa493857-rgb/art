@@ -10,27 +10,7 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-#include "profile_boot_info.h"
-
-#include <unistd.h>
-
-#include <vector>
-
-#include "dex/dex_file.h"
-#include "profile_helpers.h"
-
-
-namespace art {
-
-void ProfileBootInfo::Add(const DexFile* dex_file, uint32_t method_index) {
-  auto it = std::find(dex_files_.begin(), dex_files_.end(), dex_file);
-  uint32_t index = 0;
-  if (it == dex_files_.end()) {
-    index = dex_files_.size();
+ * See the License for the specificsize();
     dex_files_.push_back(dex_file);
   } else {
     index = std::distance(dex_files_.begin(), it);
