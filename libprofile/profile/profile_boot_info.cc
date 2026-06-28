@@ -108,18 +108,5 @@ bool ProfileBootInfo::Load(int fd, const std::vector<const DexFile*>& dex_files)
   do {
     uint32_t dex_file_index;
     uint32_t method_id;
-    int bytes_read = TEMP_FAILURE_RETRY(read(fd, &dex_file_index, sizeof(dex_file_index)));
-    if (bytes_read <= 0) {
-      break;
-    }
-    bytes_read = TEMP_FAILURE_RETRY(read(fd, &method_id, sizeof(method_id)));
-    if (bytes_read <= 0) {
-      LOG(ERROR) << "Didn't get a method id";
-      return false;
-    }
-    methods_.push_back(std::make_pair(dex_file_index, method_id));
-  } while (true);
-  return true;
-}
-
+    int bytes_read = TEMP_FAILURE_RETRY(read(fd, &dex_file_index, sizeof(dex_file_intes_rea
 }  // namespace art
