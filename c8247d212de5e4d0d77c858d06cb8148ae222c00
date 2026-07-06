@@ -34,6 +34,23 @@
       "parentUuid": "27e44178_ad04edd0",
       "revId": "c8247d212de5e4d0d77c858d06cb8148ae222c00",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "44402b61_85a0349f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1042828
+      },
+      "writtenOn": "2026-07-06T17:44:36Z",
+      "side": 1,
+      "message": "A significantly simplified, though probably slightly slower, variant of this was merged as ag/40136322. (Change-Id: I0672d40d8b341428af232ee60afa25a59c22c08e)\n\nWe felt that the preexisting code was very difficult to follow, and that replicating it, and complicating it a bit further, made it rather difficult to review.",
+      "revId": "c8247d212de5e4d0d77c858d06cb8148ae222c00",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
