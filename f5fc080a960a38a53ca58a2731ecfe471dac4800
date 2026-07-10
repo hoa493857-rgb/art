@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c8fbe0a_01ca768c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1018108
+      },
+      "writtenOn": "2026-07-10T12:07:47Z",
+      "side": 1,
+      "message": "I\u0027ve cherry-picked this to internal.",
+      "revId": "f5fc080a960a38a53ca58a2731ecfe471dac4800",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
