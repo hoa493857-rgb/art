@@ -16,6 +16,23 @@
       "message": "I\u0027ve cherry-picked this to internal.",
       "revId": "f5fc080a960a38a53ca58a2731ecfe471dac4800",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5da584a_6751b852",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1018108
+      },
+      "writtenOn": "2026-07-10T14:12:01Z",
+      "side": 1,
+      "message": "Internal cherry-pick has been merged.",
+      "revId": "f5fc080a960a38a53ca58a2731ecfe471dac4800",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
