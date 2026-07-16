@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "47cf3368_d185727a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1889741
+      },
+      "writtenOn": "2026-07-16T13:01:14Z",
+      "side": 1,
+      "message": "Hi Andrew, thanks for the proposed change! From a quick look, the change is reasonable. I will test it with our test suite and will report back",
+      "revId": "5f676ebef09b7fe6f65aaecc74374d77b703b0b6",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
