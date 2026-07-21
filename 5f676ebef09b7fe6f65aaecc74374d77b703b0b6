@@ -16,6 +16,23 @@
       "message": "Hi Andrew, thanks for the proposed change! From a quick look, the change is reasonable. I will test it with our test suite and will report back",
       "revId": "5f676ebef09b7fe6f65aaecc74374d77b703b0b6",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d2abd952_e520fccb",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1889741
+      },
+      "writtenOn": "2026-07-21T09:08:02Z",
+      "side": 1,
+      "message": "This was merged with Change-Id: I5971890f12ea60e4a4454927b9a9669a28d18583. It will be available in AOSP after it gets released. I will abandon this CL to mark it resolved.\n\nThanks for the contribution!",
+      "revId": "5f676ebef09b7fe6f65aaecc74374d77b703b0b6",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
