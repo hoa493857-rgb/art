@@ -1261,8 +1261,129 @@ void ParallelMoveResolverARM64::FreeScratchLocation(Location loc) {
   RemoveScratchLocation(loc);
 }
 
+// Byte size of a stack slot location that can take part in an STP/LDP pair,
+// or 0 if `loc` is not such a location. SIMD slots are excluded.
+static size_t PairableStackSlotSize(Location loc) {
+  return loc.IsStackSlot() ? kWRegSizeInBytes
+                           : loc.IsDoubleStackSlot() ? kXRegSizeInBytes : 0u;
+}
+
+// Whether `loc` is a constant that MoveLocation() stores as WZR/XZR, letting
+// it take part in a store pair like a core register.
+static bool IsZeroBitPatternConstant(Location loc) {
+  return loc.IsConstant() && loc.GetConstant()->IsZeroBitPattern();
+}
+
+bool ParallelMoveResolverARM64::TryEmitPairedMove(size_t index) {
+  // Pair only while no cycle resolution is in flight: the replay of a pending
+  // move is triggered by performing the move that blocks it, so a blocking
+  // partner eliminated here would leave its pending move stranded. Scratch
+  // locations in use imply the same transient state.
+  if (GetNumberOfPendingMoves() != 0u || !scratches_.empty()) {
+    return false;
+  }
+
+  MoveOperands* move = moves_[index];
+  Location source = move->GetSource();
+  Location destination = move->GetDestination();
+
+  bool is_store;
+  if (PairableStackSlotSize(destination) != 0u &&
+      (source.IsRegister() || source.IsFpuRegister() || IsZeroBitPatternConstant(source))) {
+    is_store = true;
+  } else if (PairableStackSlotSize(source) != 0u &&
+             (destination.IsRegister() || destination.IsFpuRegister())) {
+    is_store = false;
+  } else {
+    return false;  // Not a pairable register<->stack move.
+  }
+  Location slot = is_store ? destination : source;
+  Location value = is_store ? source : destination;
+  const bool is_fp = value.IsFpuRegister();
+  const size_t slot_size = PairableStackSlotSize(slot);
+  const int32_t slot_offset = slot.GetStackIndex();
+
+  for (size_t i = 0, e = moves_.size(); i < e; ++i) {
+    if (i == index) {
+      continue;
+    }
+    MoveOperands* other = moves_[i];
+    if (other->IsEliminated() || other->IsPending()) {
+      continue;
+    }
+    Location other_slot = is_store ? other->GetDestination() : other->GetSource();
+    Location other_value = is_store ? other->GetSource() : other->GetDestination();
+    if (PairableStackSlotSize(other_slot) != slot_size) {
+      continue;
+    }
+    if (is_fp ? !other_value.IsFpuRegister()
+              : !(other_value.IsRegister() ||
+                  (is_store && IsZeroBitPatternConstant(other_value)))) {
+      continue;
+    }
+    int32_t other_offset = other_slot.GetStackIndex();
+    if (other_offset != slot_offset + static_cast<int32_t>(slot_size) &&
+        other_offset != slot_offset - static_cast<int32_t>(slot_size)) {
+      continue;
+    }
+    // STP/LDP addressing is a scaled signed 7-bit immediate. Stack slot
+    // offsets are non-negative, so only alignment and the upper bound can
+    // exclude the pair.
+    int32_t low_offset = std::min(slot_offset, other_offset);
+    if (low_offset % static_cast<int32_t>(slot_size) != 0 ||
+        low_offset > 63 * static_cast<int32_t>(slot_size)) {
+      continue;
+    }
+    // Performing `other` early is safe if the location it writes (the second
+    // stack slot for stores, the loaded register for loads) is not a source
+    // of any move that has not been performed yet. Its own source is intact:
+    // a parallel move set has unique destinations, and the resolver performs
+    // reads of a location before the write to it, so an unperformed move's
+    // source cannot have been overwritten.
+    if (IsBlockedByMoves(other->GetDestination())) {
+      continue;
+    }
+
+    Location low_value = (slot_offset < other_offset) ? value : other_value;
+    Location high_value = (slot_offset < other_offset) ? other_value : value;
+    MemOperand mem(sp, low_offset);
+    MacroAssembler* masm = GetVIXLAssembler();
+    if (is_fp) {
+      VRegister low_reg = (slot_size == kXRegSizeInBytes) ? DRegisterFrom(low_value)
+                                                          : helpers::SRegisterFrom(low_value);
+      VRegister high_reg = (slot_size == kXRegSizeInBytes) ? DRegisterFrom(high_value)
+                                                           : helpers::SRegisterFrom(high_value);
+      if (is_store) {
+        masm->Stp(low_reg, high_reg, mem);
+      } else {
+        masm->Ldp(low_reg, high_reg, mem);
+      }
+    } else {
+      auto core_reg_of = [slot_size](Location loc) {
+        if (loc.IsConstant()) {
+          return (slot_size == kXRegSizeInBytes) ? Register(xzr) : Register(wzr);
+        }
+        return (slot_size == kXRegSizeInBytes) ? XRegisterFrom(loc) : WRegisterFrom(loc);
+      };
+      Register low_reg = core_reg_of(low_value);
+      Register high_reg = core_reg_of(high_value);
+      if (is_store) {
+        masm->Stp(low_reg, high_reg, mem);
+      } else {
+        masm->Ldp(low_reg, high_reg, mem);
+      }
+    }
+    other->Eliminate();
+    return true;
+  }
+  return false;
+}
+
 void ParallelMoveResolverARM64::EmitMove(size_t index) {
   MoveOperands* move = moves_[index];
+  if (TryEmitPairedMove(index)) {
+    return;
+  }
   codegen_->MoveLocation(move->GetDestination(), move->GetSource(), DataType::Type::kVoid);
 }
 

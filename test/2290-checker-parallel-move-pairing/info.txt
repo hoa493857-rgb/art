@@ -1,0 +1,2 @@
+Checker test for the ARM64 parallel move resolver pairing two neighbouring
+register->stack moves (including zero constants stored as WZR) into one STP.

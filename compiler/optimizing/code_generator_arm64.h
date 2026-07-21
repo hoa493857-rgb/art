@@ -645,6 +645,11 @@ class ParallelMoveResolverARM64 : public ParallelMoveResolverNoSwap {
     return GetAssembler()->GetVIXLAssembler();
   }
 
+  // Try to emit the move at `index` together with another not yet performed
+  // register<->stack move to the neighbouring stack slot as one STP/LDP.
+  // On success the partner move has been eliminated and true is returned.
+  bool TryEmitPairedMove(size_t index);
+
   CodeGeneratorARM64* const codegen_;
   vixl::aarch64::UseScratchRegisterScope vixl_temps_;
 

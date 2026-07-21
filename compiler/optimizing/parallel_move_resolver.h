@@ -168,6 +168,12 @@ class ParallelMoveResolverNoSwap : public ParallelMoveResolver {
   // Remove a location from the scratch list.
   void RemoveScratchLocation(Location loc);
 
+  // Return true if the location is blocked by outstanding moves.
+  bool IsBlockedByMoves(Location loc);
+
+  // Return the number of pending moves.
+  size_t GetNumberOfPendingMoves();
+
   // List of scratch locations.
   ArenaVector<Location> scratches_;
 
@@ -184,12 +190,6 @@ class ParallelMoveResolverNoSwap : public ParallelMoveResolver {
 
   // Find a move that may be unblocked after (loc -> XXX) is performed.
   MoveOperands* GetUnblockedPendingMove(Location loc);
-
-  // Return true if the location is blocked by outstanding moves.
-  bool IsBlockedByMoves(Location loc);
-
-  // Return the number of pending moves.
-  size_t GetNumberOfPendingMoves();
 
   // Additional pending moves which might be added to resolve dependency cycle.
   ArenaVector<MoveOperands*> pending_moves_;
