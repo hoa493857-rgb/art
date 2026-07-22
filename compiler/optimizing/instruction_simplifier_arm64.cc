@@ -43,6 +43,7 @@ class InstructionSimplifierArm64Visitor final : public HGraphVisitor {
     MaybeRecordStat(stats_, MethodCompilationStat::kInstructionSimplificationsArch);
   }
 
+  bool TryMergeMaskedIntToLong(HAnd* instruction);
   bool TryMergeIntoUsersShifterOperand(HInstruction* instruction);
   bool TryMergeIntoShifterOperand(HInstruction* use,
                                   HInstruction* bitfield_op,
@@ -194,8 +195,49 @@ bool InstructionSimplifierArm64Visitor::TryMergeIntoUsersShifterOperand(HInstruc
   return true;
 }
 
+// `((long) x) & mask` with every mask bit at and above bit 32 clear makes
+// the int-to-long conversion's sign-extension unobservable: the result
+// only keeps bits from x's 32-bit register, so a single AND can read that
+// register's 64-bit view and clear the undefined upper half together with
+// the sign bits. Replace the HAnd with an HArm64MaskedIntToLong reading
+// the conversion's input; a conversion left without users is removed.
+bool InstructionSimplifierArm64Visitor::TryMergeMaskedIntToLong(HAnd* instruction) {
+  if (instruction->GetType() != DataType::Type::kInt64) {
+    return false;
+  }
+  HConstant* mask = instruction->GetConstantRight();
+  if (mask == nullptr || !mask->IsLongConstant()) {
+    return false;
+  }
+  uint64_t mask_value = static_cast<uint64_t>(mask->AsLongConstant()->GetValue());
+  if (mask_value == 0u || (mask_value >> 32) != 0u) {
+    return false;  // All-zero folds elsewhere; high bits keep the sign-extension live.
+  }
+  HInstruction* other = instruction->GetLeastConstantLeft();
+  if (!other->IsTypeConversion()) {
+    return false;
+  }
+  HTypeConversion* conversion = other->AsTypeConversion();
+  DCHECK_EQ(conversion->GetResultType(), DataType::Type::kInt64);
+  DataType::Type input_type = conversion->GetInputType();
+  if (!DataType::IsIntegralType(input_type) || DataType::Is64BitType(input_type)) {
+    return false;
+  }
+  HArm64MaskedIntToLong* masked = new (GetGraph()->GetAllocator())
+      HArm64MaskedIntToLong(conversion->GetInput(), mask, instruction->GetDexPc());
+  instruction->GetBlock()->ReplaceAndRemoveInstructionWith(instruction, masked);
+  if (conversion->GetUses().empty() && !conversion->HasEnvironmentUses()) {
+    conversion->GetBlock()->RemoveInstruction(conversion);
+  }
+  return true;
+}
+
 void InstructionSimplifierArm64Visitor::VisitAnd(HAnd* instruction) {
   if (TryMergeNegatedInput(instruction)) {
+    RecordSimplification();
+    return;
+  }
+  if (TryMergeMaskedIntToLong(instruction)) {
     RecordSimplification();
   }
 }

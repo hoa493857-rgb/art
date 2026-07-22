@@ -148,6 +148,11 @@ void SchedulingLatencyVisitorARM64::VisitDataProcWithShifterOp(
   last_visited_latency_ = kArm64DataProcWithShifterOpLatency;
 }
 
+void SchedulingLatencyVisitorARM64::VisitArm64MaskedIntToLong(
+    [[maybe_unused]] HArm64MaskedIntToLong*) {
+  last_visited_latency_ = kArm64IntegerOpLatency;
+}
+
 void SchedulingLatencyVisitorARM64::VisitIntermediateAddress(
     [[maybe_unused]] HIntermediateAddress*) {
   // Although the code generated is a simple `add` instruction, we found through empirical results

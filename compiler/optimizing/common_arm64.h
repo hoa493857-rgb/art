@@ -293,7 +293,7 @@ inline bool Arm64CanEncodeConstantAsImmediate(HConstant* constant, HInstruction*
     return true;
   }
 
-  if (instr->IsAnd() || instr->IsOr() || instr->IsXor()) {
+  if (instr->IsAnd() || instr->IsOr() || instr->IsXor() || instr->IsArm64MaskedIntToLong()) {
     // Uses logical operations.
     return vixl::aarch64::Assembler::IsImmLogical(value, vixl::aarch64::kXRegSize);
   } else if (instr->IsNeg()) {

@@ -6811,6 +6811,36 @@ void InstructionCodeGeneratorARM64::VisitTypeConversion(HTypeConversion* convers
   }
 }
 
+void LocationsBuilderARM64::VisitArm64MaskedIntToLong(HArm64MaskedIntToLong* instruction) {
+  LocationSummary* locations =
+      new (GetGraph()->GetAllocator()) LocationSummary(instruction, LocationSummary::kNoCall);
+  locations->SetInAt(0, Location::RequiresRegister());
+  locations->SetInAt(1, ARM64EncodableConstantOrRegister(instruction->InputAt(1), instruction));
+  locations->SetOut(Location::RequiresRegister(), Location::kNoOutputOverlap);
+}
+
+void InstructionCodeGeneratorARM64::VisitArm64MaskedIntToLong(HArm64MaskedIntToLong* instruction) {
+  Register out = OutputRegister(instruction);
+  DCHECK(out.IsX());
+  Register value = InputRegisterAt(instruction, 0);
+  Location mask_loc = instruction->GetLocations()->InAt(1);
+  if (mask_loc.IsConstant()) {
+    uint64_t mask = static_cast<uint64_t>(Int64FromLocation(mask_loc));
+    if (!vixl::aarch64::Assembler::IsImmLogical(mask, vixl::aarch64::kXRegSize) &&
+        vixl::aarch64::Assembler::IsImmLogical(mask, vixl::aarch64::kWRegSize)) {
+      // Not a 64-bit logical immediate (the pattern would have to repeat
+      // across all 64 bits) but a 32-bit one, e.g. 0xff00ff00: the W-form
+      // write clears the upper half of the register.
+      __ And(out.W(), value.W(), mask);
+      return;
+    }
+  }
+  // Read the 64-bit view of the value's W register: the mask has no bits
+  // at or above bit 32, so the register's undefined upper half never
+  // reaches the result.
+  __ And(out, value.X(), InputOperandAt(instruction, 1));
+}
+
 void LocationsBuilderARM64::VisitUShr(HUShr* ushr) {
   HandleShift(ushr);
 }

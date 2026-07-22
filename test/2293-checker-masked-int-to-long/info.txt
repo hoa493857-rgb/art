@@ -1,0 +1,6 @@
+Checker test for the ARM64 fold of `((long) intValue) & mask`, with every
+mask bit at and above bit 32 clear, into one AND reading the 64-bit view
+of the value's register (Arm64MaskedIntToLong): the mask makes the
+conversion's sign-extension unobservable, so no SXTW is emitted. Includes
+the cases that must not fold (a mask with bit 32 set, a long value without
+a conversion) and a conversion with a second user that must survive.
