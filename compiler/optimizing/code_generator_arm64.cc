@@ -4227,6 +4227,34 @@ void InstructionCodeGeneratorARM64::VisitInstanceFieldSet(HInstanceFieldSet* ins
                  instruction->GetWriteBarrierKind());
 }
 
+void LocationsBuilderARM64::VisitArm64FieldSetPair(HArm64FieldSetPair* instruction) {
+  LocationSummary* locations =
+      new (GetGraph()->GetAllocator()) LocationSummary(instruction, LocationSummary::kNoCall);
+  locations->SetInAt(0, Location::RequiresRegister());
+  for (size_t i : {1u, 2u}) {
+    HInstruction* value = instruction->InputAt(i);
+    // Zero constants are stored as WZR/XZR, but only for core-bank pairs:
+    // STP cannot mix a core and an FP register.
+    if (IsZeroBitPattern(value) && !DataType::IsFloatingPointType(value->GetType())) {
+      locations->SetInAt(i, Location::ConstantLocation(value));
+    } else if (DataType::IsFloatingPointType(value->GetType())) {
+      locations->SetInAt(i, Location::RequiresFpuRegister());
+    } else {
+      locations->SetInAt(i, Location::RequiresRegister());
+    }
+  }
+}
+
+void InstructionCodeGeneratorARM64::VisitArm64FieldSetPair(HArm64FieldSetPair* instruction) {
+  Register obj = InputRegisterAt(instruction, 0);
+  CPURegister low_value = InputCPURegisterOrZeroRegAt(instruction, 1);
+  CPURegister high_value = InputCPURegisterOrZeroRegAt(instruction, 2);
+  // Ensure that between store and MaybeRecordImplicitNullCheck there are no pools emitted.
+  EmissionCheckScope guard(GetVIXLAssembler(), kMaxMacroInstructionSizeInBytes);
+  __ Stp(low_value, high_value, HeapOperand(obj, instruction->GetLowOffset()));
+  codegen_->MaybeRecordImplicitNullCheck(instruction);
+}
+
 // Temp is used for read barrier.
 static size_t NumberOfInstanceOfTemps(bool emit_read_barrier, TypeCheckKind type_check_kind) {
   if (emit_read_barrier &&

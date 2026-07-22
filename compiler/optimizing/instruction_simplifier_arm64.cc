@@ -71,10 +71,13 @@ class InstructionSimplifierArm64Visitor final : public HGraphVisitor {
     }
   }
 
+  bool TryMergeFieldSetPair(HInstanceFieldSet* first, HInstanceFieldSet* second);
+
   // HInstruction visitors, sorted alphabetically.
   void VisitAnd(HAnd* instruction) override;
   void VisitArrayGet(HArrayGet* instruction) override;
   void VisitArraySet(HArraySet* instruction) override;
+  void VisitInstanceFieldSet(HInstanceFieldSet* instruction) override;
   void VisitMul(HMul* instruction) override;
   void VisitOr(HOr* instruction) override;
   void VisitRol(HRol* instruction) override;
@@ -220,6 +223,76 @@ void InstructionSimplifierArm64Visitor::VisitArraySet(HArraySet* instruction) {
                                    instruction->GetIndex(),
                                    data_offset)) {
     RecordSimplification();
+  }
+}
+
+// Merge two directly consecutive stores to neighbouring non-volatile
+// primitive instance fields of the same object into one HArm64FieldSetPair,
+// emitted as a single STP. Since nothing is scheduled between the two
+// stores, merging them cannot reorder either store relative to any other
+// instruction, safepoint or throwing instruction.
+bool InstructionSimplifierArm64Visitor::TryMergeFieldSetPair(HInstanceFieldSet* first,
+                                                             HInstanceFieldSet* second) {
+  if (first->InputAt(0) != second->InputAt(0)) {
+    return false;  // Different objects.
+  }
+  if (first->IsVolatile() || second->IsVolatile()) {
+    return false;
+  }
+  DataType::Type first_type = first->GetFieldType();
+  DataType::Type second_type = second->GetFieldType();
+  if (first_type == DataType::Type::kReference || second_type == DataType::Type::kReference) {
+    // References need write barriers and, if enabled, heap poisoning.
+    return false;
+  }
+  size_t size = DataType::Size(first_type);
+  if (DataType::Size(second_type) != size || (size != 4u && size != 8u)) {
+    return false;  // Different sizes, or no STP form (byte/half-word).
+  }
+  if (DataType::IsFloatingPointType(first_type) != DataType::IsFloatingPointType(second_type)) {
+    return false;  // STP cannot mix a core and an FP register.
+  }
+  DCHECK(first->GetWriteBarrierKind() == WriteBarrierKind::kDontEmit);
+  DCHECK(second->GetWriteBarrierKind() == WriteBarrierKind::kDontEmit);
+
+  uint32_t first_offset = first->GetFieldOffset().Uint32Value();
+  uint32_t second_offset = second->GetFieldOffset().Uint32Value();
+  bool first_is_low;
+  if (second_offset == first_offset + size) {
+    first_is_low = true;
+  } else if (first_offset == second_offset + size) {
+    first_is_low = false;
+  } else {
+    return false;  // Not neighbouring fields.
+  }
+  uint32_t low_offset = first_is_low ? first_offset : second_offset;
+  // STP addressing is a scaled signed 7-bit immediate; field offsets are
+  // non-negative, so only alignment and the upper bound can fail.
+  if (!IsAlignedParam(low_offset, size) || low_offset > 63u * size) {
+    return false;
+  }
+
+  HArm64FieldSetPair* pair = new (GetGraph()->GetAllocator()) HArm64FieldSetPair(
+      first->InputAt(0),
+      (first_is_low ? first : second)->GetValue(),
+      (first_is_low ? second : first)->GetValue(),
+      first_is_low ? first_type : second_type,
+      first_is_low ? second_type : first_type,
+      low_offset,
+      first->GetDexPc());
+  HBasicBlock* block = first->GetBlock();
+  block->InsertInstructionBefore(pair, first);
+  block->RemoveInstruction(first);
+  block->RemoveInstruction(second);
+  return true;
+}
+
+void InstructionSimplifierArm64Visitor::VisitInstanceFieldSet(HInstanceFieldSet* instruction) {
+  HInstruction* previous = instruction->GetPrevious();
+  if (previous != nullptr && previous->IsInstanceFieldSet()) {
+    if (TryMergeFieldSetPair(previous->AsInstanceFieldSet(), instruction)) {
+      RecordSimplification();
+    }
   }
 }
 

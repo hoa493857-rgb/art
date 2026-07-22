@@ -1,0 +1,5 @@
+Checker test for the ARM64 merging of two consecutive stores to neighbouring
+non-volatile primitive instance fields of the same object into one STP
+(Arm64FieldSetPair), including the cases that must not merge (volatile,
+cross-bank int/float neighbours, a call between the stores, different
+objects).
