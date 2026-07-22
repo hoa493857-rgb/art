@@ -16,6 +16,24 @@
       "message": "Thanks for this CL and r.android.com/4188320. I will comment about both CLs here.\n\nI have a similar CL in the works but I am still trying to see how to handle all the cases gracefully. Note that this optimization can be applied for:\n* Array get/set\n* Instance get/set\n* Static get/set\n* Parallel moves\n\nYou might have bumped into the fact that the same proposed solution cannot be used for `get` as you have to signal which `get` instruction from the pair you are referencing when using the return value.",
       "revId": "e7eb787ee137d470eb272284081e40baadf03eee",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4a97b41_47a7d341",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4921977
+      },
+      "writtenOn": "2026-07-22T17:08:37Z",
+      "side": 1,
+      "message": "I considered a more generalized mechanism but my two CLs cover most of the pattern with low risk (~60% of the pattern and 0.2% of all instructions in my corpus).  I will pause the follow-ups listed in 4188320 while you explore the general approach. For the two pending CLs, your call: land them now and let your mechanism subsume them later, or hold them to avoid churn. If the general CL looks like it will miss the next release then I would like to revisit landing these.\n\nI would also be happy to jump on a GVC about armlint and upcoming CLs. One thing I\u0027d particularly like: a way to weight static findings by dynamic execution frequency, e.g., an AsmDB for Android, to better capture the value of this kind of work.",
+      "parentUuid": "0ea8be52_9933ea9b",
+      "revId": "e7eb787ee137d470eb272284081e40baadf03eee",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
