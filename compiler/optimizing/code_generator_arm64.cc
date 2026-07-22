@@ -4216,6 +4216,37 @@ void InstructionCodeGeneratorARM64::VisitInstanceFieldGet(HInstanceFieldGet* ins
   HandleFieldGet(instruction, instruction->GetFieldInfo());
 }
 
+void LocationsBuilderARM64::VisitArm64WideningFieldGet(HArm64WideningFieldGet* instruction) {
+  LocationSummary* locations =
+      new (GetGraph()->GetAllocator()) LocationSummary(instruction, LocationSummary::kNoCall);
+  locations->SetInAt(0, Location::RequiresRegister());
+  locations->SetOut(Location::RequiresRegister(), Location::kNoOutputOverlap);
+}
+
+void InstructionCodeGeneratorARM64::VisitArm64WideningFieldGet(
+    HArm64WideningFieldGet* instruction) {
+  Register out = OutputRegister(instruction);
+  DCHECK(out.IsX());
+  MemOperand field = HeapOperand(InputRegisterAt(instruction, 0), instruction->GetFieldOffset());
+  // Ensure that between load and MaybeRecordImplicitNullCheck there are no pools emitted.
+  EmissionCheckScope guard(GetVIXLAssembler(), kMaxMacroInstructionSizeInBytes);
+  switch (instruction->GetFieldType()) {
+    case DataType::Type::kInt8:
+      __ Ldrsb(out, field);
+      break;
+    case DataType::Type::kInt16:
+      __ Ldrsh(out, field);
+      break;
+    case DataType::Type::kInt32:
+      __ Ldrsw(out, field);
+      break;
+    default:
+      LOG(FATAL) << "Unexpected widening field get type " << instruction->GetFieldType();
+      UNREACHABLE();
+  }
+  codegen_->MaybeRecordImplicitNullCheck(instruction);
+}
+
 void LocationsBuilderARM64::VisitInstanceFieldSet(HInstanceFieldSet* instruction) {
   HandleFieldSet(instruction);
 }

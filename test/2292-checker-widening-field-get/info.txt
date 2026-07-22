@@ -1,0 +1,6 @@
+Checker test for the ARM64 merge of an int8/int16/int32 instance field get
+with its sole-use int64 conversion into one sign-extending load
+(Arm64WideningFieldGet, emitted as LDRSB/LDRSH/LDRSW into an X register),
+including the cases that must not merge (volatile fields, unsigned char
+fields, static fields, gets with more than one user or with environment
+uses).

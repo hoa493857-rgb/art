@@ -670,6 +670,13 @@ class HGraphVisualizerPrinter final : public HGraphDelegateVisitor {
   }
 #endif
 
+#if defined(ART_ENABLE_CODEGEN_arm64)
+  void VisitArm64WideningFieldGet(HArm64WideningFieldGet* instruction) override {
+    StartAttributeStream("field_offset") << instruction->GetFieldOffset().Uint32Value();
+    StartAttributeStream("field_type") << instruction->GetFieldType();
+  }
+#endif
+
 #if defined(ART_ENABLE_CODEGEN_riscv64)
   void VisitRiscv64ShiftAdd(HRiscv64ShiftAdd* instruction) override {
     StartAttributeStream("distance") << instruction->GetDistance();

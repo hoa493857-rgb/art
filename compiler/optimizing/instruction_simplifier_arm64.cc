@@ -43,6 +43,7 @@ class InstructionSimplifierArm64Visitor final : public HGraphVisitor {
     MaybeRecordStat(stats_, MethodCompilationStat::kInstructionSimplificationsArch);
   }
 
+  bool TryMergeWideningFieldGet(HTypeConversion* conversion);
   bool TryMergeIntoUsersShifterOperand(HInstruction* instruction);
   bool TryMergeIntoShifterOperand(HInstruction* use,
                                   HInstruction* bitfield_op,
@@ -267,6 +268,46 @@ void InstructionSimplifierArm64Visitor::VisitSub(HSub* instruction) {
   }
 }
 
+// Merge an int8/int16/int32 -> int64 conversion into the non-volatile
+// instance field get that produces its input, as a single sign-extending
+// LDRSB/LDRSH/LDRSW into an X register. The merged node computes the
+// sign-extension at the position of the load; that is correct because the
+// extension is a pure function of the loaded value. The get must have no
+// other users: another user would keep the 32-bit load alive, and an
+// environment use would need the int32 value for deoptimization.
+bool InstructionSimplifierArm64Visitor::TryMergeWideningFieldGet(HTypeConversion* conversion) {
+  DCHECK_EQ(conversion->GetResultType(), DataType::Type::kInt64);
+  HInstruction* input = conversion->GetInput();
+  if (!input->IsInstanceFieldGet()) {
+    return false;
+  }
+  HInstanceFieldGet* get = input->AsInstanceFieldGet();
+  if (get->IsVolatile()) {
+    return false;  // LDAR has no sign-extending form.
+  }
+  DataType::Type field_type = get->GetFieldType();
+  if (field_type != DataType::Type::kInt8 &&
+      field_type != DataType::Type::kInt16 &&
+      field_type != DataType::Type::kInt32) {
+    return false;  // Unsigned types zero-extend; int64 needs no conversion.
+  }
+  if (get->GetType() != field_type) {
+    return false;  // The get was retyped; keep the type puzzle out of the merge.
+  }
+  if (!get->GetUses().HasExactlyOneElement() || get->HasEnvironmentUses()) {
+    return false;
+  }
+  DCHECK(get->GetUses().front().GetUser() == conversion);
+
+  HArm64WideningFieldGet* widened = new (GetGraph()->GetAllocator())
+      HArm64WideningFieldGet(get->InputAt(0), get->GetFieldInfo(), get->GetDexPc());
+  get->GetBlock()->InsertInstructionBefore(widened, get);
+  conversion->ReplaceWith(widened);
+  conversion->GetBlock()->RemoveInstruction(conversion);
+  get->GetBlock()->RemoveInstruction(get);
+  return true;
+}
+
 void InstructionSimplifierArm64Visitor::VisitTypeConversion(HTypeConversion* instruction) {
   DataType::Type result_type = instruction->GetResultType();
   DataType::Type input_type = instruction->GetInputType();
@@ -277,6 +318,10 @@ void InstructionSimplifierArm64Visitor::VisitTypeConversion(HTypeConversion* ins
   }
 
   if (DataType::IsIntegralType(result_type) && DataType::IsIntegralType(input_type)) {
+    if (result_type == DataType::Type::kInt64 && TryMergeWideningFieldGet(instruction)) {
+      RecordSimplification();
+      return;
+    }
     TryMergeIntoUsersShifterOperand(instruction);
   }
 }
