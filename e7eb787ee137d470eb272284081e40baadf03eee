@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0ea8be52_9933ea9b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1889741
+      },
+      "writtenOn": "2026-07-22T06:57:03Z",
+      "side": 1,
+      "message": "Thanks for this CL and r.android.com/4188320. I will comment about both CLs here.\n\nI have a similar CL in the works but I am still trying to see how to handle all the cases gracefully. Note that this optimization can be applied for:\n* Array get/set\n* Instance get/set\n* Static get/set\n* Parallel moves\n\nYou might have bumped into the fact that the same proposed solution cannot be used for `get` as you have to signal which `get` instruction from the pair you are referencing when using the return value.",
+      "revId": "e7eb787ee137d470eb272284081e40baadf03eee",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
